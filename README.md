@@ -49,9 +49,19 @@ If you would like to try the sample app specifically fit to your usage, you can 
 3. Note the `user_id` of each user for future reference.
 
 ### Allow the sample to connect
-New Sendbird applications block login without an access token by default. This sample logs in with only a user ID, so allow it in a **test application**.
+For security, new Sendbird applications turn off logging in without an access token by default. This sample logs in with only a user ID, so turn it on only in a **test application**.
 
 In the [Sendbird Dashboard](https://dashboard.sendbird.com), select your application, go to **Settings > Application > Security**, and set **Access token permission** to **Read & Write** (shown as **Call and answer** in the **Calls** column). Then select **Save**.
+
+Or use the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart) 0.7.0 or later, which requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x). In `sendbird setup`, select your **test application** and save it as the default, because the next command changes that application.
+
+```bash
+npm install -g @sendbird/cli@latest
+sendbird setup
+sendbird app auth-policy set --guest-user-policy 0 --yes
+```
+
+To turn it off again, run the last command with `--guest-user-policy 2`.
 
 A user who has been issued a token always needs it, so log in with a user ID that has none.
 
