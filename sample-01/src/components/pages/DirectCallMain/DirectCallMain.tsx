@@ -2,7 +2,6 @@ import {useSbCalls} from "../../../lib/sendbird-calls";
 import {useHistory, useLocation, useRouteMatch} from "react-router-dom";
 import {useEffect, useMemo} from "react";
 import Header from "../../organisms/Header";
-import Authenticator from "../../../containers/Authenticator";
 import CallView from "../../views/CallView";
 import DialView from "../../views/DialView";
 import styled from "styled-components";
@@ -54,7 +53,6 @@ const DirectCallMain: React.FC<DirectCallMainProps> = ({ children }) => {
         ? null
         : [
             <Header key="header"/>,
-            <Authenticator key="authenticator"/>,
         ];
 
     return (
