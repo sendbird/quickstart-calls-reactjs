@@ -1,5 +1,4 @@
 import { ErrorMessage } from 'components/atoms/Toast';
-import { useEffect } from 'react';
 import { useLocation } from 'react-use';
 import styled from 'styled-components';
 import { useHistory } from 'react-router-dom';
@@ -70,17 +69,19 @@ const LoginForm = (props: LoginFormProps) => {
 
   const APP_ID = authArgs.app_id || stored?.appId || process.env.REACT_APP_APP_ID || '';
   const USER_ID = authArgs.user_id || stored?.userId || process.env.REACT_APP_USER_ID || '';
-  const ACCESS_TOKEN = authArgs.access_token || stored?.accessToken || process.env.REACT_APP_ACCESS_TOKEN || '';
-  const IS_ACCESS_TOKEN_NEEDED = process.env.REACT_APP_IS_ACCESS_TOKEN_NEEDED === 'true';
   const ROOM_ID = authArgs.room_id || '';
 
   const [appId, appIdInput] = useTextInput({ id: 'appIdInput', initValue: APP_ID });
   const [userId, userIdInput] = useTextInput({ id: 'userIdInput', initValue: USER_ID });
-  const [accessToken, accessTokenInput] = useTextInput({ id: 'accessTokenInput', initValue: ACCESS_TOKEN });
+  // Keep the access token in memory only. Don't read it from the URL, storage, or environment variables.
+  const [accessToken, accessTokenInput] = useTextInput({ id: 'accessTokenInput', type: 'password', autoComplete: 'off' });
 
   const login = () => {
-    const option: AuthOption = { userId };
-    if (IS_ACCESS_TOKEN_NEEDED || authArgs.access_token) option.accessToken = accessToken;
+    if (!appId || !userId || !accessToken) {
+      toast.error(<ErrorMessage message={`Enter an app ID, a user ID, and an access token.`} />, { autoClose: 2000 });
+      return;
+    }
+    const option: AuthOption = { userId, accessToken };
     sbCalls.init(appId);
     sbCalls.addDirectCallSound(SoundType.DIALING, '/sounds/Dialing.mp3');
     sbCalls.addDirectCallSound(SoundType.RINGING, '/sounds/Ringing.mp3');
@@ -96,25 +97,14 @@ const LoginForm = (props: LoginFormProps) => {
       })
   }
 
-  useEffect(() => {
-    if (authArgs.app_id) login();
-  }, [])
-
   return (
     <FormContainer>
       <InputLabel htmlFor="appIdInput">App ID</InputLabel>
       {appIdInput}
       <InputLabel htmlFor="userIdInput">User ID</InputLabel>
       {userIdInput}
-      {
-        IS_ACCESS_TOKEN_NEEDED
-          && (
-          <>
-            <InputLabel htmlFor="accessTokenInput">Access Token</InputLabel>
-            {accessTokenInput}
-          </>
-          )
-      }
+      <InputLabel htmlFor="accessTokenInput">Access token</InputLabel>
+      {accessTokenInput}
       <LoginButton
         primary
         size="mid"
